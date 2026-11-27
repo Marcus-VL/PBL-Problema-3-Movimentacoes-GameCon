@@ -1,14 +1,34 @@
 class Participante:
-    def __init__(self, id, nome, transacoes_qtd, valorenviado, valorrecebido):
+    def __init__(self, id, nome):
         self.id = id
         self.nome = nome
-        self.transacoes_qtd = transacoes_qtd
-        self.valorenviado = valorenviado
-        self.valorrecebido = valorrecebido
+        self.transacoes_qtd = 0
+        self.valorenviado = 0.0
+        self.valorrecebido = 0.0
 
-class Transacao:
-    def __init__(self, remetente, recebedor, valor):
+    def to_dict(self):
+        return {
+            "id":self.id,
+            "nome":self.nome,
+            "transacoes_qtd": self.transacoes_qtd,
+            "valorenviado": self.valorenviado,
+            "valorrecebido":self.valorrecebido
+        }
+        
+
+
+class Transferencia:
+    def __init__(self, id, remetente, recebedor, valor):
         self.id = id
         self.remetente = remetente
         self.recebedor = recebedor
         self.valor = valor
+
+    def to_dict(self):
+        return {
+            "id":self.id,
+            "remetente": self.remetente,
+            "recebedor": self.recebedor,
+            "valor":self.valor
+        }
+        
