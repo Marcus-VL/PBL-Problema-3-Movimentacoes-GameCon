@@ -7,7 +7,7 @@
 
 import json
 from classes import Participante, Transferencia
-from funcoes import cadastro, realizar_transferencia, validade_ids_transferencia, cons_historico, exibirtransacao, cons_qt_trans
+from funcoes import cadastro, realizar_transferencia, validade_ids_transferencia, cons_historico, exibirtransacao, cons_qt_trans, listarParticipantes, listaTransacoes
 
 operando = True
 
@@ -27,7 +27,7 @@ while operando:
             \nOpções:\
             \n 1 - Cadastrar Usuário.\
             \n 2 - Realizar Transação.\
-            \n 3 - Consultar Transações.\
+            \n 3 - Consultas.\
             \n 4 - Sair.\
         ")
         
@@ -75,11 +75,13 @@ while operando:
                 print("\nOpções de Consulta:\
                     \n 1 - Histórico de Participante específico.\
                     \n 2 - Participantes com determinada quantidade de transações.\
-                    \n 3 - Retornar ao menu.\
+                    \n 3 - Transações Registradas\
+                    \n 4 - Participantes cadastrados\
+                    \n 5 - Retornar ao menu.\
                     ")
                 try:
                     opcao_consulta = int(input("Insira sua opção de escolha: "))
-                    if opcao_consulta in (1, 2, 3):
+                    if opcao_consulta in (1, 2, 3, 4, 5):
                         escolhendo_consulta = False
                     else:
                         print("Opção Incorreta.")
@@ -98,12 +100,17 @@ while operando:
                             print("Meta Inválida. Quantidade negativa.")
                     except ValueError:
                         print("\nEntrada Incorreta.")
-
                 case 3:
+                    print("\nLISTA DAS TRANSAÇÕES REGISTRADAS:\n")
+                    listaTransacoes()
+                case 4:
+                    print("\nLISTA DOS PARTICIPANTES CADASTRADOS:\n")
+                    listarParticipantes(dados_usuarios)
+                case 5:
                     pass
         case 4:
             print("\nPrograma Encerrado.")
             operando = False
 
-    if opcao != 4 and opcao_consulta != 3:
+    if opcao != 4 and opcao_consulta != 5:
         input("\n\nAperte ENTER para continuar.")

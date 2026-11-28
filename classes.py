@@ -6,6 +6,7 @@ class Participante:
         self.valorenviado = 0.0
         self.valorrecebido = 0.0
 
+    #Converte os valores dos atributos do objeto para valores em chaves de um dicionário JSON
     def to_dict(self):
         return {
             "id":self.id,
@@ -14,8 +15,6 @@ class Participante:
             "valorenviado": self.valorenviado,
             "valorrecebido":self.valorrecebido
         }
-        
-
 
 class Transferencia:
     def __init__(self, id, remetente, recebedor, valor):
@@ -24,6 +23,7 @@ class Transferencia:
         self.recebedor = recebedor
         self.valor = valor
 
+    #Converte os valores dos atributos do objeto para valores em chaves de um dicionário JSON
     def to_dict(self):
         return {
             "id":self.id,

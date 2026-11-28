@@ -16,7 +16,7 @@ def cadastro(nome):
 
     participante = Participante(ultimo_id+1, nome)
 
-    dados[participante.id] = participante.to_dict()
+    dados[str(participante.id)] = participante.to_dict()
 
     with open("usuarios.json", "w", encoding="utf-8") as arquivo_escrever:
         json.dump(dados, arquivo_escrever, indent=4, ensure_ascii=False)
@@ -228,6 +228,7 @@ def validade_id_consultado(dados_usuarios):
 
 #Participantes com determinada quantidade de transações.
 def cons_qt_trans(meta):
+
     with open("usuarios.json", "r", encoding="utf-8") as arq_usuarios:
         dados_usuarios = json.load(arq_usuarios)
 
@@ -255,3 +256,34 @@ def cons_qt_trans(meta):
     if atingiram_meta == []:
         print("\n" \
         "Não há usuários que tenham atingido esse número de participações em transferências.")
+
+def listarParticipantes(dados_usuarios):
+
+    for participante in dados_usuarios:
+        print(f"\n  ⌜         ID PARTICIPANTE : {participante}\
+                \n |  Nome: {dados_usuarios[participante]["nome"]}\
+                \n |  Nº Transações: {dados_usuarios[participante]["transacoes_qtd"]} \
+                \n |  Valor Enviado: {dados_usuarios[participante]["valorenviado"]:.2f} \
+                \n |  Valor Recebido: {dados_usuarios[participante]["valorrecebido"]:.2f} \
+                \n  ∟\n")
+    if dados_usuarios == {}:
+        print("\nSem usuários cadastrados até o momento")
+
+def listaTransacoes():
+    try:
+        with open("transferencias.json", "r", encoding="utf-8") as arq_transf:
+            dados_transf = json.load(arq_transf)
+
+    except (FileNotFoundError, json.JSONDecodeError):
+        dados_transf = {}
+    if dados_transf == {}:
+        print("\nSem registros de tranferências até o momento.")
+    else:
+        for transferencia in dados_transf:
+            id_transferencia = dados_transf[transferencia]["id"]
+            id_remetente = dados_transf[transferencia]["remetente"]
+            id_recebedor = dados_transf[transferencia]["recebedor"]
+            valor_transferencia = dados_transf[transferencia]["valor"]
+
+            exibirtransacao(id_transferencia, id_remetente, id_recebedor, valor_transferencia)
+       
