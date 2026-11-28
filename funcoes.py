@@ -60,6 +60,77 @@ def realizar_transferencia(id_remetente, id_recebedor, valor):
 
     return transferencia.id, rem_nome, rec_nome
 
+def validade_ids_transferencia(dados_usuarios):
+    ids_validos = False
+    continuar = "S"
+    while ids_validos == False and continuar == "S":
+        rem_valido = rec_valido = False
+        try:
+            remetente = int(input("\n[Remetente] Insira o seu ID: "))
+            valor = input("Valor da Transferência: ")
+            valor = valor.replace(",", ".")
+            valor = float(valor)
+            recebedor = int(input("[Recebedor] Insira o ID para o qual deseja enviar: "))
+
+            for id in dados_usuarios:
+                if int(id) == remetente:
+                    rem_valido = True
+                if int(id) == recebedor:
+                    rec_valido = True
+            if rem_valido == True and rec_valido == True and valor > 0:
+                ids_validos = True
+                return (ids_validos, remetente, recebedor, valor)
+            elif valor <= 0:
+                print("\nValor Inválido.")
+            else:
+                print("\nPelo menos um dos IDs constados na tentativa de transferência não existem. Tente novamente.")
+
+        except ValueError:
+            print("Entrada Incorreta.")
+
+        if ids_validos == False:
+            opcao_valida = False
+            while opcao_valida == False:
+                try:
+                    opcao_continuar = int(input(
+                        "\n1 - Retornar ao menu.\
+                        \n2 - Tentar realizar transação novamente.\
+                        \n\
+                        \nInsira sua opção: "
+                        ))
+
+                    if opcao_continuar in (1, 2):
+                        opcao_valida = True
+                        if opcao_continuar == 1:
+                            print("Retornando ao menu.")
+                            continuar = "N"
+                            return (ids_validos, 0, 0, 0)
+                        elif opcao_continuar == 2:
+                            continuar = "S"
+
+                    else:
+                        print("\nOpção Inválida.")
+                
+                except ValueError:
+                    print("\nEntrada Incorreta.")
+                    
+
+def exibirtransacao(id_transferencia, remetente, recebedor, valor):
+    
+    with open("usuarios.json", "r", encoding="utf-8") as arq_transf:
+        dados_usuarios = json.load(arq_transf)
+
+    rem_nome = dados_usuarios[str(remetente)]["nome"]
+    rec_nome = dados_usuarios[str(recebedor)]["nome"]
+
+    print(f"\n  ⌜         ID TRANSFERÊNCIA : {id_transferencia}\
+            \n |  Remetente: {rem_nome} [ID {remetente}]\
+            \n |  Recebedor: {rec_nome} [ID {recebedor}]\
+            \n |\
+            \n |         Valor encaminhado: {valor:.2f}\
+            \n  ∟")
+
+
 def atualizaParticipantes(id_remetente, id_recebedor, dados_usuarios, valor):
     
     #1º INCREMENTA UMA UNIDADE A QUANT. DE TRANSAÇÕES AO REMETENTE E RECEBEDOR. 
@@ -89,23 +160,27 @@ def cons_historico(dados_usuarios):
     (id_valido, id_consulta) = validade_id_consultado(dados_usuarios)
 
     if id_valido:
-        print("\n\n\nHISTORICO")
+        print(f"\nHISTORICO DO PARTICIPANTE - {dados_usuarios[str(id_consulta)]["nome"].upper()}")
 
         try:
             with open("transferencias.json", "r", encoding="utf-8") as arq_transf:
                 dados_transf = json.load(arq_transf)
 
+                nao_achou = True
                 for transferencia in dados_transf:
                     if dados_transf[transferencia]["remetente"] == id_consulta or dados_transf[transferencia]["recebedor"] == id_consulta:
-                        
+                        nao_achou = False
                         id_transferencia =dados_transf[transferencia]["id"]
                         id_remetente = dados_transf[transferencia]["remetente"]
                         id_recebedor = dados_transf[transferencia]["recebedor"]
                         valor_transferencia = dados_transf[transferencia]["valor"]
 
                         exibirtransacao(id_transferencia, id_remetente, id_recebedor, valor_transferencia)
+                if nao_achou:
+                    print("Sem registros de movimentações envolvendo esse participante.")
         except (FileNotFoundError, json.JSONDecodeError):
             print("Não há registros de transações até o momento.")
+
 
 def validade_id_consultado(dados_usuarios):
     id_valido = False
@@ -120,7 +195,7 @@ def validade_id_consultado(dados_usuarios):
                     id_valido = True
                     return (id_valido, id_consulta)
             if id_valido == False:
-                print("ID inexistente.")
+                print("\nID inexistente.")
         except ValueError:
             print("Entrada Incorreta.")
 
@@ -131,7 +206,7 @@ def validade_id_consultado(dados_usuarios):
                 try:
                     opcao_continuar = int(input(
                         "\n1 - Retornar ao menu.\
-                        \n2 - Tentar consultar novamete.\
+                        \n2 - Tentar consultar novamente.\
                         \n\
                         \nInsira sua opção: "
                         ))
@@ -146,30 +221,11 @@ def validade_id_consultado(dados_usuarios):
                             continuar = "S"
 
                     else:
-                        print("Opção Inválida.")
+                        print("\nOpção Inválida.")
                 
                 except ValueError:
-                    print("Entrada Incorreta.")
+                    print("\nEntrada Incorreta.")
 
-
-              
-def exibirtransacao(id_transferencia, remetente, recebedor, valor):
-    
-    with open("usuarios.json", "r", encoding="utf-8") as arq_transf:
-        dados_usuarios = json.load(arq_transf)
-
-    rem_nome = dados_usuarios[str(remetente)]["nome"]
-    rec_nome = dados_usuarios[str(recebedor)]["nome"]
-
-    print(f"\n  ⌜         ID TRANSFERÊNCIA : {id_transferencia}\
-            \n |  Remetente: {rem_nome} [ID {remetente}]\
-            \n |  Recebedor: {rec_nome} [ID {recebedor}]\
-            \n |\
-            \n |         Valor encaminhado: {valor}\
-            \n  ∟")
-
-
-            
 #Participantes com determinada quantidade de transações.
 def cons_qt_trans(meta):
     with open("usuarios.json", "r", encoding="utf-8") as arq_usuarios:
@@ -191,7 +247,11 @@ def cons_qt_trans(meta):
         atingiram_meta[i], atingiram_meta[max] = atingiram_meta[max], atingiram_meta[i]
 
     for user in atingiram_meta:
-        print(f"\n  ⌜         ID PARTICIPANTE : {user[1]}\
+        print(f"\n  ⌜         ID PARTICIPANTE : {user[0]}\
                 \n |  Nome: {dados_usuarios[str(user[0])]["nome"]}\
                 \n |  Nº Transações: {dados_usuarios[str(user[0])]["transacoes_qtd"]} \
                 \n  ∟")
+
+    if atingiram_meta == []:
+        print("\n" \
+        "Não há usuários que tenham atingido esse número de participações em transferências.")
